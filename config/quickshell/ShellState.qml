@@ -74,6 +74,7 @@ Singleton {
         if (page) controlPage = page === "oled" ? "ecran" : page;      // its options are with each screen
         panel = "";
         launcherOpen = false;
+        if (controlOpen) MinimizedState.bring(I18n.t("SETTINGS"));
         controlOpen = true;
     }
     // Liste de choix avec recherche (centre de contrôle) : { title, items: [{ value, label, hint }], current, onPick }

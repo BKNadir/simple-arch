@@ -22,7 +22,7 @@ FloatingWindow {
 
     IpcHandler {
         target: "calculator"
-        function toggle(): void { win.open = !win.open; }
+        function toggle(): void { if (!MinimizedState.bring(win.title)) win.open = !win.open; }
         function open(): void { if (win.open) { win.open = false; again.restart(); } else win.open = true; }      // from another desktop too
         function close(): void { win.open = false; }
     }
@@ -169,8 +169,8 @@ FloatingWindow {
     Glass {
         id: card
         anchors.fill: parent
-        radius: Theme.radiusLg
         strong: true
+        framed: true
         focus: true
         opacity: win.open ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Theme.med } }
@@ -196,6 +196,7 @@ FloatingWindow {
             }
             Tab { label: "DEG"; current: win.deg; onClicked: { win.deg = true; win.keep(); } }
             Tab { label: "RAD"; current: !win.deg; onClicked: { win.deg = false; win.keep(); } }
+            WinButtons { anchors.verticalCenter: parent.verticalCenter; full: win.fullscreen }
             Tab { icon: "󰅖"; onClicked: win.open = false }
         }
 

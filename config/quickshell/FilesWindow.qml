@@ -974,6 +974,11 @@ FloatingWindow {
                 Text { anchors.verticalCenter: parent.verticalCenter; visible: win.busy && win.opLabel !== ""; text: win.opLabel; color: Theme.fgDim; font.family: Theme.font; font.pixelSize: Theme.fontSize - 2 }
             }
 
+            WinButtons {
+                anchors.right: closeBtn.left
+                anchors.verticalCenter: parent.verticalCenter
+                full: win.fullscreen
+            }
             MouseArea {
                 id: closeBtn
                 anchors.right: parent.right

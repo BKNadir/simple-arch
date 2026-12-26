@@ -206,6 +206,8 @@ A microphone **noise reduction** (Sound menu, under the microphone) removes the 
 
 ### Built-in tools
 
+Their windows have buttons to minimize to the bar (`Super + X`) and for full screen (`Super + F`), beside the cross.
+
 - **Files**: tabs, two panes, drag and drop, network shares (SMB, NFS, SFTP, FTP, WebDAV) and the phone's storage.
   - **Preview**: one click on a file shows what it holds beside the list: pictures, videos, music, PDF, text and code, Word, Excel, PowerPoint, OpenDocument, e-books, fonts, archives. Drag its edge to change its width; `F3` hides or shows it.
   - **Archives**: opens zip, 7z, rar, tar.* and others, creates zip, 7z and tar.gz, with a password if wanted.

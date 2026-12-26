@@ -584,7 +584,30 @@ function qs_music()
 end
 bind("win.music",    mod .. " + M", qs_music, "CAT_WIN|BIND_WIN_MUSIC")
 bind("win.kill",       mod .. " + SHIFT + Q", hl.dsp.window.kill(),                      "CAT_WIN|BIND_WIN_KILL")
-bind("win.fullscreen", mod .. " + F",         hl.dsp.window.fullscreen(),                "CAT_WIN|BIND_WIN_FULLSCREEN")
+function qs_fullscreen() hl.dispatch(hl.dsp.window.fullscreen()) end
+bind("win.fullscreen", mod .. " + F",         qs_fullscreen,                             "CAT_WIN|BIND_WIN_FULLSCREEN")
+
+-- The "maximize" button of an application does the same as Super + F, and undoes it. One that opens maximized is left
+-- as it is.
+local opened = {}                  -- by address: when, 0 for those that were there before
+local enlarged = {}
+for _, w in ipairs(hl.get_windows()) do opened[w.address] = 0 end
+hl.on("window.open", function(w) if w then opened[w.address] = os.time() end end)
+hl.on("window.destroy", function(w) if w then opened[w.address], enlarged[w.address] = nil, nil end end)
+local function full_state(w, internal)
+    enlarged[w.address] = internal == 2 or nil
+    hl.dispatch(hl.dsp.window.fullscreen_state({ internal = internal, client = 0, window = "address:" .. w.address }))
+end
+hl.on("window.fullscreen", function(w)
+    if not w then return end
+    local mode = w.fullscreen or 0
+    if mode == 0 then enlarged[w.address] = nil
+    elseif mode == 1 and opened[w.address] and os.time() - opened[w.address] >= 2 then full_state(w, 2) end
+end)
+-- Pressed again, the button only changes what the application asked for, not the window: no "window.fullscreen" then
+hl.on("window.update_rules", function(w)
+    if w and enlarged[w.address] and w.fullscreen == 2 and w.fullscreen_client == 1 then full_state(w, 0) end
+end)
 bind("win.float",      mod .. " + T",         hl.dsp.window.float({ action = "toggle" }), "CAT_WIN|BIND_WIN_FLOAT")
 bind("win.split.toggle", mod .. " + J",       hl.dsp.layout("togglesplit"),              "CAT_WIN|BIND_WIN_SPLIT_DIR")
 bind("win.split.swap",   mod .. " + K",       hl.dsp.layout("swapsplit"),                "CAT_WIN|BIND_WIN_SPLIT_SWAP")

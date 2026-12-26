@@ -45,7 +45,7 @@ FloatingWindow {
     IpcHandler {
         target: "control"
         function open(page: string): void { ShellState.openControl(page); }
-        function toggle(): void { if (ShellState.controlOpen) win.close(); else ShellState.openControl(""); }
+        function toggle(): void { if (ShellState.controlOpen && !MinimizedState.bring(win.title)) win.close(); else ShellState.openControl(""); }
         function close(): void { win.close(); }
     }
 
@@ -237,6 +237,12 @@ FloatingWindow {
                 }
             }
 
+            WinButtons {
+                anchors.right: closeBtn.left
+                anchors.verticalCenter: closeBtn.verticalCenter
+                size: closeBtn.width
+                full: win.fullscreen
+            }
             // Fermer
             MouseArea {
                 id: closeBtn

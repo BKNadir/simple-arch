@@ -23,7 +23,7 @@ FloatingWindow {
     IpcHandler {
         target: "tasks"
         function toggle(): void { if (win.open) where.running = true; else win.open = true; }
-        function open(): void { win.open = true; }
+        function open(): void { if (!MinimizedState.bring(win.title)) win.open = true; }
         function close(): void { win.open = false; }
     }
 
@@ -235,12 +235,17 @@ FloatingWindow {
             }
             CcField {
                 id: search
-                anchors { right: closeBtn.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                anchors { right: buttons.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
                 width: 240
                 placeholder: I18n.t("SEARCH_PLACEHOLDER")
                 input.onTextChanged: win.query = input.text
                 Keys.onEscapePressed: { text = ""; card.forceActiveFocus(); }
                 onAccepted: card.forceActiveFocus()
+            }
+            WinButtons {
+                id: buttons
+                anchors { right: closeBtn.left; verticalCenter: parent.verticalCenter }
+                full: win.fullscreen
             }
             MouseArea {
                 id: closeBtn

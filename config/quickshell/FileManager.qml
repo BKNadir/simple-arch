@@ -15,6 +15,11 @@ Scope {
         const name = Hyprland.focusedMonitor?.name ?? "";
         return windows.instances.find(w => w.open && w.screen?.name === name) ?? null;
     }
+    // The one to use: on this screen, or minimized
+    function there(): var {
+        const back = MinimizedState.bring(I18n.t("FILES"));
+        return here() ?? (back ? windows.instances.find(w => w.open) ?? null : null);
+    }
     function add(): var {
         ShellState.closeAll();
         if (!windows.instances.some(w => !w.open)) pool = pool.concat([pool.length]);
@@ -32,22 +37,23 @@ Scope {
     IpcHandler {
         target: "files"
         function toggle(): void {
+            if (MinimizedState.bring(I18n.t("FILES"))) return;
             const w = root.here();
             if (w) w.close();
             else root.add();
         }
-        function open(): void { if (!root.here()) root.add(); }
+        function open(): void { if (!root.there()) root.add(); }
         function openPhone(): void {
-            const w = root.here() ?? root.add();
+            const w = root.there() ?? root.add();
             w.openPhone(w.activePane, "");
         }
         function openPath(path: string): void {
-            const w = root.here() ?? root.add();
+            const w = root.there() ?? root.add();
             if (path !== "") Qt.callLater(() => w.openPath(path));
         }
         // Default application of the archives
         function openArchive(path: string): void {
-            const w = root.here() ?? root.add();
+            const w = root.there() ?? root.add();
             if (path !== "") Qt.callLater(() => w.openArchive(path));
         }
         function close(): void { (root.here() ?? windows.instances.find(w => w.open))?.close(); }

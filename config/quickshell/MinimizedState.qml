@@ -21,6 +21,13 @@ Singleton {
         Hyprland.dispatch(`hl.dsp.window.move({ workspace = "${target}", window = "address:${addr}", follow = true })`);
     }
 
+    // A window of the interface, asked for again while it is minimized: false when it is not
+    function bring(title: string): bool {
+        const t = windows.find(w => classOf(w) === "org.quickshell" && w.title === title);
+        restore(t);
+        return !!t;
+    }
+
     function minimizeActive(): void {
         const t = Hyprland.activeToplevel;
         if (!t) return;
