@@ -1338,7 +1338,10 @@ FloatingWindow {
                 id: peek
                 on: Settings.data.filesPeek && win.open
                 visible: on
-                width: on ? Math.round(Math.min(360, content.width * 0.3)) : 0
+                // The list keeps some room, whatever was chosen in a larger window
+                readonly property real most: Math.max(220, content.width - sidebar.width - (win.isSplit ? 740 : 380))
+                function fit(w: real): int { return Math.round(Math.max(220, Math.min(most, w))); }
+                width: on ? fit(edge.pressed ? edge.wanted : Settings.data.filesPeekWidth) : 0
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
                 anchors.right: parent.right
@@ -1349,6 +1352,32 @@ FloatingWindow {
                 onOpenAsked: e => win.openEntry(e, win.activePane)
                 onExtractAsked: e => win.extract(e, "")
                 onCloseAsked: Settings.data.filesPeek = false
+            }
+            // Its edge: dragged for the width, double click for the usual one
+            MouseArea {
+                id: edge
+                property real wanted: 0
+                property real grip: 0
+                visible: peek.on
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                x: peek.x - 8 - (width - 8) / 2
+                width: Theme.touch ? 24 : 12
+                hoverEnabled: true
+                preventStealing: true
+                cursorShape: Qt.SplitHCursor
+                onPressed: mouse => { grip = mouse.x + x - peek.x; wanted = peek.width; }
+                onPositionChanged: mouse => { if (pressed) wanted = content.width - (mouse.x + x - grip); }
+                onReleased: Settings.data.filesPeekWidth = peek.fit(wanted)
+                onDoubleClicked: { wanted = 360; Settings.data.filesPeekWidth = 360; }
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 4
+                    height: edge.pressed ? 72 : 48
+                    radius: 2
+                    color: edge.pressed || edge.containsMouse ? Theme.accent : Theme.borderHi
+                    Behavior on height { NumberAnimation { duration: Theme.fast } }
+                }
             }
         }
 

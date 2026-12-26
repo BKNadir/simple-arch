@@ -189,6 +189,7 @@ Singleton {
 
             // File manager
             property bool filesPeek: true          // preview of the selected file, beside the list
+            property int filesPeekWidth: 360       // its width, dragged by its edge
 
             // My Phone
             property bool phoneCallPause: true     // pauses the music of this computer during a call

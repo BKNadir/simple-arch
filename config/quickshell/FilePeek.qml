@@ -124,23 +124,24 @@ Rectangle {
 
         Image {
             id: still
-            anchors.fill: parent
-            anchors.bottomMargin: pager.visible ? pager.height + 6 : 0
+            width: parent.width
+            height: parent.height - (pager.visible ? pager.height + 6 : 0)
             visible: root.picture !== "" && !root.res?.animated
             source: visible ? root.picture : ""
-            sourceSize.width: Math.round(width * Screen.devicePixelRatio)
+            sourceSize.width: 1400       // whatever the width of the panel: not read again while it is dragged
             asynchronous: true
             autoTransform: true
             cache: false
-            fillMode: implicitWidth <= width && implicitHeight <= height ? Image.Pad : Image.PreserveAspectFit
+            fillMode: Image.PreserveAspectFit
         }
         AnimatedImage {
-            anchors.fill: parent
+            width: parent.width
+            height: parent.height
             visible: root.picture !== "" && root.res?.animated === true
             source: visible ? root.picture : ""
             playing: visible && root.on
             cache: false
-            fillMode: implicitWidth <= width && implicitHeight <= height ? Image.Pad : Image.PreserveAspectFit
+            fillMode: Image.PreserveAspectFit
         }
         Row {
             id: pager

@@ -207,7 +207,7 @@ Une **réduction de bruit** du micro (menu Son, sous le micro) enlève le bruit 
 ### Les outils intégrés
 
 - **Fichiers** : onglets, deux panneaux, glisser-déposer, partages réseau (SMB, NFS, SFTP, FTP, WebDAV) et mémoire du téléphone.
-  - **Aperçu** : un clic sur un fichier montre ce qu'il contient à côté de la liste : images, vidéos, musique, PDF, texte et code, Word, Excel, PowerPoint, OpenDocument, livres numériques, polices, archives. `F3` le cache ou l'affiche.
+  - **Aperçu** : un clic sur un fichier montre ce qu'il contient à côté de la liste : images, vidéos, musique, PDF, texte et code, Word, Excel, PowerPoint, OpenDocument, livres numériques, polices, archives. Tire son bord pour changer sa largeur ; `F3` le cache ou l'affiche.
   - **Archives** : ouvre zip, 7z, rar, tar.* et d'autres, crée des zip, 7z et tar.gz, avec un mot de passe si tu veux.
 - **Calculatrice** avec fonctions, variables et courbes.
 - **Gestionnaire des tâches**.
