@@ -241,6 +241,7 @@ The page only appears on a PC that has an infrared camera or a supported fingerp
 - Automatic rotation of the screen, touch and stylus, with an assistant that learns how your PC folds and turns.
 - The PC's own keyboard and touchpad are turned off while the screen is folded.
 - **Lid closed with another screen**: the laptop's screen and the rotation turn off, and you have five seconds to click or press a key and go on. Otherwise the PC locks and goes to sleep. When it is kept awake, it only locks. Settings → Power changes that time, or turns the question off: the PC then stays on.
+- **Video playing**: the PC does not lock, turn the screen off or go to sleep while a full-screen window or a video player that can be seen is playing sound, even if the player does not ask for it.
 
 ![On-screen keyboard](docs/screenshots/keyboard.webp)
 

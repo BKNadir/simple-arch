@@ -241,6 +241,7 @@ La page n'apparaît que sur un PC qui a une caméra infrarouge ou un lecteur d'e
 - Rotation automatique de l'écran, du tactile et du stylet, avec un assistant qui apprend comment ton PC se replie et tourne.
 - Clavier et touchpad du PC coupés quand l'écran est replié.
 - **Capot fermé avec un autre écran** : l'écran du portable et la rotation s'éteignent, et tu as cinq secondes pour cliquer ou appuyer sur une touche et continuer. Sinon, le PC se verrouille et se met en veille. S'il est gardé éveillé, il se verrouille seulement. Réglages → Énergie change ce délai, ou désactive la question : le PC reste alors allumé.
+- **Vidéo en cours** : le PC ne se verrouille pas, n'éteint pas l'écran et ne se met pas en veille tant qu'une fenêtre en plein écran ou un lecteur vidéo visible joue du son, même si le lecteur ne le demande pas.
 
 ![Clavier tactile](docs/screenshots/keyboard.webp)
 

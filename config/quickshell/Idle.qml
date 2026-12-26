@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
 
@@ -39,6 +40,40 @@ Scope {
             Quickshell.execDetached(["sh", "-c", "sleep 1; systemctl suspend"]);
         }
     }
+
+    // Some players (Frontplay…) do not say that a video is playing: looked for once nobody has touched anything for
+    // a while, and the delays above start again from zero when it ends.
+    property bool watching: false
+    IdleMonitor {
+        id: still
+        timeout: 40
+        respectInhibitors: false
+        onIsIdleChanged: if (!isIdle) watching = false
+    }
+    Timer {
+        running: still.isIdle
+        interval: 15000
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: look.running = true
+    }
+    Process {
+        id: look
+        command: [Quickshell.env("HOME") + "/.local/bin/qs-video-playing"]
+        stdout: StdioCollector { onStreamFinished: watching = still.isIdle && text.trim() === "yes" }
+    }
+    PanelWindow {
+        id: holder                 // an inhibitor needs a window
+        implicitWidth: 1
+        implicitHeight: 1
+        color: "transparent"
+        anchors { top: true; left: true }
+        exclusionMode: ExclusionMode.Ignore
+        WlrLayershell.layer: WlrLayer.Background
+        WlrLayershell.namespace: "simple-arch-awake"
+        mask: Region {}
+    }
+    IdleInhibitor { window: holder; enabled: watching }
 
     // Kept awake (coffee in the bar): a still picture would mark an OLED screen. It gets dark after
     // 3 minutes and is switched off after 10, while the PC goes on. A video being played prevents both.

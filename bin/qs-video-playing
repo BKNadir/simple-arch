@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Says "yes" when something is being watched, for the players that do not ask the screen to stay on by themselves (Idle.qml).
+
+That is a window that can be seen and plays sound, and is full screen or belongs to a video player. Paused, it plays none."""
+import json
+import subprocess
+
+PLAYERS = {"mpv", "vlc", "frontplay", "io.github.celluloid_player.celluloid", "org.kde.haruna", "org.gnome.totem",
+           "org.gnome.showtime", "smplayer", "ffplay"}
+
+
+def ask(*command):
+    return json.loads(subprocess.run(command, capture_output=True, text=True, timeout=5).stdout)
+
+
+def with_parents(pid):
+    """The sound of a browser comes from a child of the process that has the window"""
+    while pid > 1:
+        yield pid
+        try:
+            with open(f"/proc/{pid}/stat") as f:
+                pid = int(f.read().rpartition(")")[2].split()[1])
+        except (OSError, ValueError, IndexError):
+            return
+
+
+def main():
+    seen = set()
+    for m in ask("hyprctl", "monitors", "-j"):
+        seen |= {(m.get(which) or {}).get("name") for which in ("activeWorkspace", "specialWorkspace")} - {None, ""}
+    watched = {w["pid"] for w in ask("hyprctl", "clients", "-j")
+               if w["workspace"]["name"] in seen and (w["fullscreen"] >= 2 or w["class"].lower() in PLAYERS)}
+    if not watched:
+        return False
+    for node in ask("pw-dump"):
+        info = node.get("info") or {}
+        props = info.get("props") or {}
+        if props.get("media.class") == "Stream/Output/Audio" and info.get("state") == "running":
+            pid = props.get("application.process.id")
+            if str(pid or "").isdigit() and watched.intersection(with_parents(int(pid))):
+                return True
+    return False
+
+
+if __name__ == "__main__":
+    try:
+        print("yes" if main() else "no")
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError):
+        print("no")
