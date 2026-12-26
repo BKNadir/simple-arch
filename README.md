@@ -83,6 +83,7 @@ The script was tested in a virtual machine on a plain Arch and on KDE, GNOME, Xf
 - A bar made of islands: workspaces, clock, current music, network, sound, battery, application icons that you can drag to reorder or hide.
 - Launcher: the applications used most, all the others, and a search that also finds open windows, settings and, if wanted, files. A right click uninstalls an application.
 - Clipboard history, screenshots, notifications, screen lock.
+- Notifications in eight looks (glass, neon, terminal, comic, ticket, sticky note, aurora, line) and eight movements, to choose in Settings → Notifications.
 - Light, dark or **OLED** (pure black, set per screen, with burn-in protection).
 - Animated wallpaper picker, with a wallpaper for each of the six theme colors.
 - **Icons on the right of the bar**: each one can be hidden, and dragged into another place. In *Settings → Bar*.

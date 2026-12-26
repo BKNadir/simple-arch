@@ -173,6 +173,8 @@ Singleton {
             // Notifications
             property bool notifySound: false
             property string notifyPlace: "right"   // see Notes.places
+            property string notifyStyle: "glass"   // see Notes.styles
+            property string notifyMotion: "slide"  // see Notes.motions
             property string notifySoundFile: "chime"   // id d'un son inclus ou chemin absolu personnalisé
 
             // Zone de notification : ordre et icônes cachées (listes JSON d'identifiants)

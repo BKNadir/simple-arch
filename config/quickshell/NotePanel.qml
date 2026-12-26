@@ -29,6 +29,7 @@ Column {
         Text { anchors.horizontalCenter: parent.horizontalCenter; text: I18n.t("NOTIF_NONE"); color: Theme.fgDim; font.family: Theme.font; font.pixelSize: Theme.fontSize }
     }
     Repeater {
+        id: stacks
         model: ScriptModel { values: root.keys }
         NoteStack {
             required property string modelData
@@ -44,6 +45,6 @@ Column {
         anchors.horizontalCenter: parent.horizontalCenter
         icon: "󰎟"
         text: I18n.t("CLEAR_ALL")
-        onClicked: Notes.close(Notes.all)
+        onClicked: { for (let i = 0; i < stacks.count; i++) stacks.itemAt(i)?.closeAll(); }
     }
 }

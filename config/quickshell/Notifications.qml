@@ -66,6 +66,7 @@ Variants {
                     move: Transition { NumberAnimation { property: "y"; duration: Theme.med; easing.type: Easing.OutCubic } }
 
                     Repeater {
+                        id: stacks
                         model: ScriptModel { values: win.keys }
                         NoteStack {
                             id: stack
@@ -93,7 +94,7 @@ Variants {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: I18n.t("CLEAR_ALL")
                         icon: "󰎟"
-                        onClicked: Notes.close(win.notes)
+                        onClicked: { for (let i = 0; i < stacks.count; i++) stacks.itemAt(i)?.closeAll(); }
                         Glass { z: -1; anchors.fill: parent; radius: height / 2; strong: true }
                     }
                 }

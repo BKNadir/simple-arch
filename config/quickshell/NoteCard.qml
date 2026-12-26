@@ -13,6 +13,7 @@ MouseArea {
     readonly property bool answering: Notes.replying === note
     readonly property bool critical: note?.critical ?? false
     readonly property var n: note?.n ?? null
+    property string style: Notes.style
     signal closeAsked()
     signal unfold()
 
@@ -25,13 +26,16 @@ MouseArea {
         else Notes.press(note);
     }
 
-    Glass {
+    // In the menu they all look like the menu
+    NoteSkin {
+        id: skin
         visible: !root.flat
+        kind: root.flat ? "glass" : root.style
         anchors.fill: parent
-        radius: Theme.radiusLg - 4
-        strong: true
-        border.color: root.critical ? Theme.bad : root.containsMouse ? Theme.borderHi : Theme.border
+        critical: root.critical
+        hovered: root.containsMouse
     }
+    rotation: skin.tilt
     Rectangle {
         visible: root.flat
         anchors.fill: parent
@@ -56,8 +60,8 @@ MouseArea {
         readonly property bool shown: photo !== "" && face.status !== Image.Error
         ClippingRectangle {
             anchors.fill: parent
-            radius: 14
-            color: Theme.surface
+            radius: skin.kind === "terminal" ? 2 : 14
+            color: skin.tile
             Image {
                 id: face
                 anchors.fill: parent
@@ -78,7 +82,7 @@ MouseArea {
                 anchors.centerIn: parent
                 visible: !picture.shown && picture.icon === ""
                 text: root.critical ? "󰀦" : "󰂚"
-                color: root.critical ? Theme.bad : Theme.accent
+                color: skin.light ? skin.ink : root.critical ? Theme.bad : Theme.accent
                 font.family: Theme.iconFont
                 font.pixelSize: 24
             }
@@ -94,7 +98,7 @@ MouseArea {
 
     Column {
         id: texts
-        anchors { left: picture.right; right: parent.right; leftMargin: 14; rightMargin: 14 }
+        anchors { left: picture.right; right: parent.right; leftMargin: skin.kind === "ticket" ? 28 : 14; rightMargin: 14 }
         y: 14
         spacing: 3
 
@@ -106,23 +110,23 @@ MouseArea {
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.min(implicitWidth, parent.width - time.width - 60)
                 elide: Text.ElideRight
-                text: root.note?.app ?? ""
+                text: skin.kind === "terminal" ? "~/" + (root.note?.app ?? "").toLowerCase().replace(/\s+/g, "-") + " $" : root.note?.app ?? ""
                 textFormat: Text.PlainText
-                color: Theme.fgDim
-                font.family: Theme.font
+                color: skin.dim
+                font.family: skin.font
                 font.pixelSize: Theme.fontSize - 2
             }
             Rectangle {
                 visible: root.count > 1
                 anchors { left: appName.right; leftMargin: 7; verticalCenter: parent.verticalCenter }
                 width: Math.max(18, number.implicitWidth + 10); height: 18; radius: 9
-                color: Theme.accent
+                color: skin.light ? skin.ink : Theme.accent
                 Text {
                     id: number
                     anchors.centerIn: parent
                     text: root.count
-                    color: Theme.accentInk
-                    font.family: Theme.font
+                    color: skin.light ? "white" : Theme.accentInk
+                    font.family: skin.font
                     font.pixelSize: Theme.fontSize - 3
                     font.weight: Font.Bold
                 }
@@ -132,8 +136,8 @@ MouseArea {
                 anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                 opacity: cross.visible ? 0 : 1
                 text: root.note ? Notes.when(root.note.time) : ""
-                color: Theme.fgDim
-                font.family: Theme.font
+                color: skin.dim
+                font.family: skin.font
                 font.pixelSize: Theme.fontSize - 2
             }
             MouseArea {
@@ -144,7 +148,7 @@ MouseArea {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: root.closeAsked()
-                Rectangle { anchors.fill: parent; radius: 13; color: cross.containsMouse ? Theme.bad : Theme.surfaceHi }
+                Rectangle { anchors.fill: parent; radius: 13; color: cross.containsMouse ? Theme.bad : skin.light ? "#15161f" : Theme.surfaceHi }
                 Text {
                     anchors.centerIn: parent
                     text: "󰅖"
@@ -162,8 +166,8 @@ MouseArea {
             maximumLineCount: root.whole ? 6 : 1
             text: root.n?.summary ?? ""
             textFormat: Text.PlainText
-            color: Theme.fg
-            font.family: Theme.font
+            color: skin.ink
+            font.family: skin.font
             font.pixelSize: Theme.fontSize + 1
             font.weight: Font.DemiBold
         }
@@ -176,9 +180,9 @@ MouseArea {
             wrapMode: Text.Wrap
             maximumLineCount: root.whole ? 30 : 3
             elide: Text.ElideRight
-            color: Theme.fg
+            color: skin.ink
             opacity: 0.85
-            font.family: Theme.font
+            font.family: skin.font
             font.pixelSize: Theme.fontSize
         }
 
@@ -190,6 +194,7 @@ MouseArea {
             CcButton {
                 visible: root.n?.hasInlineReply ?? false
                 height: 28
+                Rectangle { z: -1; visible: skin.light; anchors.fill: parent; radius: height / 2; color: "#15161f" }
                 text: I18n.t("REPLY")
                 primary: root.answering
                 onClicked: Notes.replying = root.answering ? null : root.note
@@ -199,6 +204,7 @@ MouseArea {
                 CcButton {
                     required property var modelData
                     height: 28
+                    Rectangle { z: -1; visible: skin.light; anchors.fill: parent; radius: height / 2; color: "#15161f" }
                     text: modelData.text
                     onClicked: modelData.invoke()
                 }
@@ -207,6 +213,7 @@ MouseArea {
             CcButton {
                 visible: root.cut
                 height: 28
+                Rectangle { z: -1; visible: skin.light; anchors.fill: parent; radius: height / 2; color: "#15161f" }
                 icon: root.whole ? "󰅃" : "󰅀"
                 onClicked: root.whole = !root.whole
             }
@@ -214,6 +221,7 @@ MouseArea {
         CcField {
             visible: root.answering
             width: parent.width
+            color: skin.light ? "#15161f" : Theme.surface
             placeholder: I18n.t("REPLY")
             onVisibleChanged: if (visible) input.forceActiveFocus()
             Keys.onEscapePressed: Notes.replying = null

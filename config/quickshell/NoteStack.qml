@@ -22,12 +22,11 @@ Item {
     function leave(then: var): void {
         if (after) return;
         after = then;
-        arrival.stop();
-        departure.start();
+        motion.go();
         closing.start();
     }
-    function enter(): void { departure.stop(); arrival.restart(); }
-    Component.onCompleted: if (!flat) enter()
+    function closeAll(): void { const shown = notes.slice(); leave(() => Notes.close(shown)); }
+    Component.onCompleted: if (!flat) motion.come()
     Timer {
         id: closing
         interval: Theme.med
@@ -39,19 +38,12 @@ Item {
         }
     }
     // Another one came in the meantime
-    Timer { id: again; interval: 1; onTriggered: if (root.count > 0) root.enter() }
-    transform: Translate { id: slide }
-    ParallelAnimation {
-        id: arrival
-        NumberAnimation { target: root; property: "opacity"; from: 0; to: 1; duration: Theme.med; easing.type: Easing.OutCubic }
-        NumberAnimation { target: slide; property: "x"; from: root.flat ? 0 : root.side * (root.width + 20); to: 0; duration: Theme.slow * 1.3; easing.type: Easing.OutBack; easing.overshoot: 1.1 }
-    }
-    ParallelAnimation {
-        id: departure
-        NumberAnimation { target: root; property: "opacity"; to: 0; duration: Theme.med; easing.type: Easing.InCubic }
-        NumberAnimation { target: slide; property: "x"; to: root.side * (root.width + 20); duration: Theme.med; easing.type: Easing.InCubic }
-    }
-    SpringAnimation { id: back; target: slide; property: "x"; to: 0; spring: 4 * Theme.sk; damping: Math.min(1, 0.34 * Theme.dk) }
+    Timer { id: again; interval: 1; onTriggered: if (root.count > 0) root.flat ? motion.stop() : motion.come() }
+    NoteMotion { id: motion; card: root; side: root.side }
+    transform: motion.parts
+    property real dragged: 1
+    opacity: motion.shown * dragged
+    SpringAnimation { id: back; target: motion; property: "push"; to: 0; spring: 4 * Theme.sk; damping: Math.min(1, 0.34 * Theme.dk) }
 
     HoverHandler { id: hover }
     DragHandler {
@@ -62,15 +54,18 @@ Item {
         onActiveTranslationChanged: if (active) {
             const x = activeTranslation.x;
             gone = x * root.side;
-            slide.x = gone > 0 ? x : x / 5;        // it holds on the other way
-            root.opacity = Math.max(0.25, 1 - Math.max(0, gone) / root.width);
+            motion.push = gone > 0 ? x : x / 5;        // it holds on the other way
+            root.dragged = Math.max(0.25, 1 - Math.max(0, gone) / root.width);
         }
         onActiveChanged: {
-            if (active) { arrival.stop(); back.stop(); gone = 0; }
-            else if (gone > 90) root.leave(() => Notes.close(root.notes));
-            else { root.opacity = 1; back.start(); }
+            if (active) { motion.stop(); back.stop(); gone = 0; }
+            else if (gone > 90) root.closeAll();
+            else { root.dragged = 1; back.start(); }
         }
     }
+
+    // Its colours only
+    NoteSkin { id: skin; visible: false; critical: root.notes[0]?.critical ?? false }
 
     // The edges of those behind
     Repeater {
@@ -84,7 +79,15 @@ Item {
             height: 6
             clip: true
             opacity: 0.8 - index * 0.25
-            Glass { visible: !root.flat; y: -44; width: parent.width; height: 50; radius: 16; strong: true }
+            Glass { visible: !root.flat && skin.kind === "glass"; y: -44; width: parent.width; height: 50; radius: 16; strong: true }
+            Rectangle {
+                visible: !root.flat && skin.kind !== "glass"
+                y: -44; width: parent.width; height: 50
+                radius: skin.corner
+                color: Qt.darker(skin.back, 1.25)
+                border.width: skin.light ? 0 : 1
+                border.color: skin.hue
+            }
             Rectangle { visible: root.flat; y: -44; width: parent.width; height: 50; radius: 16; color: Theme.surfaceHi }
         }
     }
@@ -93,6 +96,7 @@ Item {
         id: column
         width: root.width
         spacing: 6
+        move: Transition { NumberAnimation { property: "y"; duration: Theme.med; easing.type: Easing.OutCubic } }
 
         // Unfolded: the name, folding again, closing them all
         Item {
@@ -113,24 +117,36 @@ Item {
                 anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter }
                 spacing: 4
                 CcButton { height: 24; icon: "󰅃"; onClicked: root.open = false }
-                CcButton { height: 24; icon: "󰅖"; onClicked: root.leave(() => Notes.close(root.notes)) }
+                CcButton { height: 24; icon: "󰅖"; onClicked: root.closeAll() }
             }
         }
         Repeater {
             model: ScriptModel { values: root.open ? root.notes : root.notes.slice(0, 1) }
             NoteCard {
+                id: card
                 required property var modelData
                 note: modelData
                 width: column.width
                 height: implicitHeight
                 flat: root.flat
                 count: root.open ? 1 : root.count
-                NumberAnimation on opacity { from: 0.3; to: 1; duration: Theme.med }
+                // One more on the pile comes like the first, one that is unfolded only appears
+                Component.onCompleted: {
+                    if (!root.flat && motion.still && !root.after && note === root.notes[0] && Date.now() - note.time < 1000) own.come();
+                    else appear.start();
+                }
+                property real faint: 1
+                NumberAnimation { id: appear; target: card; property: "faint"; from: 0.3; to: 1; duration: Theme.med }
+                NoteMotion { id: own; card: card; side: root.side }
+                transform: own.parts
+                opacity: own.shown * faint
                 onUnfold: root.open = true
                 onCloseAsked: {
-                    if (root.open && root.count > 1) Notes.close([note]);
-                    else root.leave(() => Notes.close(root.notes));
+                    if (!root.open || root.count < 2) root.closeAll();
+                    else if (!gone.running) { gone.start(); own.go(); }
                 }
+                // One of several: it leaves alone, then the others move up
+                Timer { id: gone; interval: Theme.med; onTriggered: Notes.close([card.note]) }
             }
         }
     }

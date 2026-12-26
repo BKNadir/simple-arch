@@ -19,6 +19,11 @@ Singleton {
     // Where they come out: a corner, or the middle of a side
     readonly property var places: ["top-left", "left", "bottom-left", "top-right", "right", "bottom-right"]
     readonly property string place: places.includes(Settings.data.notifyPlace) ? Settings.data.notifyPlace : "right"
+    // What they look like (NoteSkin.qml) and how they come and go (NoteMotion.qml)
+    readonly property var styles: ["glass", "neon", "terminal", "comic", "ticket", "postit", "aurora", "line"]
+    readonly property string style: styles.includes(Settings.data.notifyStyle) ? Settings.data.notifyStyle : "glass"
+    readonly property var motions: ["slide", "bounce", "drop", "zoom", "flip", "unroll", "glitch", "fade"]
+    readonly property string motion: motions.includes(Settings.data.notifyMotion) ? Settings.data.notifyMotion : "slide"
     readonly property int side: place.endsWith("left") ? -1 : 1
 
     SystemClock { id: clock; precision: SystemClock.Minutes }
