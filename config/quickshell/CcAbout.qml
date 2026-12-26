@@ -19,7 +19,7 @@ Column {
             + "echo \"cores=$(nproc)\"; "
             + "echo \"mem=$(awk '/MemTotal/{print $2*1024}' /proc/meminfo)\"; "
             + "echo \"gpu=$(lspci 2>/dev/null | grep -iE 'vga|3d' | cut -d: -f3- | sed 's/^ *//' | paste -sd ';')\"; "
-            + "echo \"disk=$(lsblk -dnb -o SIZE,MODEL -e7 | head -1)\"; "
+            + "echo \"disk=$(lsblk -snblo TYPE,SIZE,MODEL $(findmnt -nvo SOURCE /) | sed -n 's/^disk *//p' | head -1)\"; "
             + "echo \"os=$(. /etc/os-release; echo $PRETTY_NAME)\"; "
             + "echo \"kernel=$(uname -r)\"; "
             + "echo \"hypr=$(hyprctl version -j | jq -r .version)\"; "
@@ -37,6 +37,8 @@ Column {
     Cmd { id: act; onDone: info.run(info.command) }
 
     function human(b: real): string { return (b / 1073741824).toFixed(b > 107374182400 ? 0 : 1) + " " + I18n.t("UNIT_GB"); }
+    // Counted by 1000, as written on the disk itself
+    function diskSize(b: real): string { return b >= 1e12 ? +(b / 1e12).toFixed(1) + " " + I18n.t("UNIT_TB") : Math.round(b / 1e9) + " " + I18n.t("UNIT_GB"); }
     function uptime(sec: int): string {
         const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60);
         return (d > 0 ? I18n.t("X_DAYS", [d]) + " " : "") + I18n.t("X_H_Y_MIN", [h, m]);
@@ -95,7 +97,7 @@ Column {
         CcRow { icon: "󰍛"; label: I18n.t("CPU"); value: (root.i.cpu ?? "") + " · " + I18n.t("X_CORES", [root.i.cores ?? ""]) }
         CcRow { icon: "󰘚"; label: I18n.t("MEMORY"); value: root.human(+root.i.mem || 0) }
         CcRow { icon: "󰢮"; label: I18n.t("GPU"); value: (root.i.gpu ?? "").replace(/Corporation /, "") }
-        CcRow { icon: "󰋊"; label: I18n.t("STORAGE"); value: root.i.disk ? root.human(+root.i.disk.trim().split(/\s+/)[0]) + " · " + root.i.disk.trim().split(/\s+/).slice(1).join(" ") : "" }
+        CcRow { icon: "󰋊"; label: I18n.t("STORAGE"); value: root.i.disk ? root.diskSize(+root.i.disk.trim().split(/\s+/)[0]) + " · " + root.i.disk.trim().split(/\s+/).slice(1).join(" ") : "" }
         CcRow { icon: "󰍹"; label: I18n.t("SCREEN"); value: root.i.res ?? "" }
         CcRow { icon: "󰌢"; label: I18n.t("TYPE"); value: I18n.t(({ convertible: "CHASSIS_CONVERTIBLE", laptop: "CHASSIS_LAPTOP", desktop: "CHASSIS_DESKTOP", tablet: "TABLET" })[root.i.chassis] ?? (root.i.chassis ?? "")); separator: false }
     }

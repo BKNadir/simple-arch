@@ -13,6 +13,8 @@ Column {
     property var sizes: ({})      // cache sizes in bytes
     property int orphans: 0
 
+    // Counted by 1000, as written on the disk itself
+    function diskSize(b: real): string { return b >= 1e12 ? +(b / 1e12).toFixed(1) + " " + I18n.t("UNIT_TB") : Math.round(b / 1e9) + " " + I18n.t("UNIT_GB"); }
     function human(b: real): string {
         const u = ["UNIT_B", "UNIT_KB", "UNIT_MB", "UNIT_GB", "UNIT_TB"];
         let i = 0;
@@ -33,7 +35,7 @@ Column {
             return { source: p[0], target: p[1], fstype: p[2], size: +p[3], used: +p[4], avail: +p[5] };
         }).filter(m => m.size > 0 && !m.target.startsWith("/run") && !m.target.startsWith("/sys"))
     }
-    Cmd { id: lsblk; onDone: out => { try { root.disks = JSON.parse(out).blockdevices.filter(d => d.type === "disk"); } catch (e) {} } }
+    Cmd { id: lsblk; onDone: out => { try { root.disks = JSON.parse(out).blockdevices.filter(d => d.type === "disk" && !d.name.startsWith("zram")); } catch (e) {} } }
     Cmd {
         id: du
         onDone: out => {
@@ -61,7 +63,7 @@ Column {
                 icon: modelData.rota ? "󰋊" : "󰨣"
                 label: (modelData.model || modelData.name).trim()
                 hint: "/dev/" + modelData.name + " · " + (modelData.rota ? I18n.t("HDD") : I18n.t("SSD"))
-                value: root.human(modelData.size)
+                value: root.diskSize(+modelData.size)
             }
         }
     }
